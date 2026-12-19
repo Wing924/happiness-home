@@ -1,0 +1,182 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b4c8ab">
+  <title>小小火车 · 送狐狸回家 · 遇见小狐狸</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main aria-label="小小火车 · 送狐狸回家">
+    <section class="board" aria-label="遇见小狐狸">
+      <canvas id="scene" tabindex="0" role="button" aria-label="拿起弯轨，用手拖到缺口，或按空格拿起再按一次放下"></canvas>
+      <div id="scope" hidden aria-hidden="true"></div>
+      <button id="startSound" aria-label="播放动画和音乐" hidden>
+        <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+          <path d="M12 14Q12 9 17 12L44 29Q49 32 44 35L17 52Q12 55 12 50Z"/>
+          <path d="M46 19Q59 32 46 45M52 12Q70 32 52 52" stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button id="sound" aria-controls="mixer" aria-expanded="false" aria-label="静音" aria-pressed="false">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="waves" d="M21 11q5 5 0 10m4-14q8 9 0 18"/><path class="cross" d="m21 12 7 8m0-8-7 8"/></g></svg>
+      </button>
+      <div id="mixer" role="group" aria-label="音量" hidden>
+        <label>
+          <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M12 6l16-3v19a5 4 0 1 1-3-3.7V10l-10 2v13a5 4 0 1 1-3-3.7z"/></svg>
+          <input type="range" min="0" max="100" name="music" aria-label="音乐">
+        </label>
+        <label>
+          <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M11 2L3 14h4L1 23h8v6h4v-6h5l-4-7h4zm12 5-5 9h3l-5 8h6v5h3v-5h6l-5-8h3z"/></svg>
+          <input type="range" min="0" max="100" name="ambience" aria-label="环境音">
+        </label>
+        <label>
+          <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M2 5h13v3H2zm2 4h9v6h5V9h6v6h2a4 4 0 0 1 4 4v3H4zm2 1v5h5v-5zM17 6h8v3h-8z" fill-rule="evenodd"/><circle cx="10" cy="26" r="3.6"/><circle cx="23" cy="26" r="3.6"/></svg>
+          <input type="range" min="0" max="100" name="effects" aria-label="火车和操作音">
+        </label>
+      </div>
+      <svg width="0" height="0" aria-hidden="true" class="levelSymbols">
+        <defs>
+          <symbol id="stop-pond" viewBox="0 0 32 32" fill="currentColor"><g stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M3 20q3-4 7 0t7 0 7 0 5 0M3 26q3-4 7 0t7 0 7 0 5 0"/><circle cx="17" cy="10" r="5"/></g></symbol>
+          <symbol id="stop-forest" viewBox="0 0 32 32" fill="currentColor"><path d="M11 3 4 14h3L2 23h7v5h4v-5h6l-5-9h3zm12 5-5 9h2l-3 6h5v5h3v-5h5l-4-6h2z"/></symbol>
+          <symbol id="stop-valley" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M16 20h8l3 16h-5v-6h-4v6h-5zM18 16 6 10l5-6 9 10 8-12 6 6-11 8 12 7-5 6-10-10-10 12-6-6z"/>
+            <circle cx="20" cy="17" r="3.2" fill="#bf5827"/>
+          </symbol>
+          <symbol id="stop-snow" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7">
+            <path id="arm" d="M20 3v34M15 7l5 5 5-5M15 33l5-5 5 5"/>
+            <use href="#arm" transform="rotate(60 20 20)"/><use href="#arm" transform="rotate(120 20 20)"/>
+          </symbol>
+          <symbol id="stop-yard" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M4 15h32l-3 13H7zM12 6h6v7h-6zm9 3h9v4h-9z"/><circle cx="12" cy="32" r="3.5"/><circle cx="28" cy="32" r="3.5"/>
+          </symbol>
+          <symbol id="stop-moon" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M25 5C1 1-3 38 24 35Q33 34 36 26C17 33 11 12 25 5Z"/><path d="M30 6l1.7 5.3L37 13l-5.3 1.7L30 20l-1.7-5.3L23 13l5.3-1.7z"/>
+          </symbol>
+          <symbol id="stop-star" viewBox="0 0 40 40" fill="currentColor"><path d="m20 3 5 11 12 2-9 9 2 12-10-6-11 6 3-12-9-9 12-2z"/></symbol>
+          <symbol id="stop-finale" viewBox="0 0 40 40" fill="currentColor"><path d="M17 7a3 3 0 1 1 6 0q9 2 9 13l4 9H4l4-9Q8 9 17 7M15 31a5 5 0 0 0 10 0"/></symbol>
+          <symbol id="toyEngine" viewBox="0 0 40 40" fill="currentColor"><path d="M2 6h17v4H2zm2 6h13v4h8V8h8v8h2v11H4zm4 1v6h5v-6z" fill-rule="evenodd"/><circle cx="11" cy="31" r="5"/><circle cx="28" cy="31" r="5"/></symbol>
+          <symbol id="toybox" viewBox="0 0 40 40" fill="currentColor"><path d="M3 18v-4q0-8 9-8h16q9 0 9 8v4H24v-3h-8v3zM3 21h13v6h8v-6h13v13H3z"/></symbol>
+          <symbol id="roll" viewBox="0 0 40 40" fill="currentColor"><path d="M11 5l23 15-23 15z"/></symbol>
+          <symbol id="brake" viewBox="0 0 40 40" fill="currentColor"><rect x="8" y="8" width="24" height="24" rx="4"/></symbol>
+          <symbol id="horn" viewBox="0 0 40 40" fill="currentColor"><path d="M3 15h9L24 5v30L12 25H3z"/><path d="M28 13q6 7 0 14m4-19q10 12 0 24" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+          <symbol id="railTool" viewBox="0 0 40 40" stroke="currentColor" stroke-width="4"><path d="M11 4v32M29 4v32M5 10h30M5 20h30M5 30h30"/></symbol>
+          <symbol id="stop-pass" viewBox="0 0 40 40" fill="currentColor"><path d="M5 17H18V12H5ZM22 12V17H35V12ZM7 20V33H18V20ZM22 20V33H33V20Z"/><path d="M20 13C-1 11 19-5 20 13C41 11 21-5 20 13" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+        </defs>
+      </svg>
+      <button id="level" class="levelNav" aria-label="上一关" hidden>
+        <svg class="direction" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+        <svg class="landmark" viewBox="0 0 40 40" aria-hidden="true"><use/></svg>
+      </button>
+      <button id="next" class="levelNav" aria-label="下一关" hidden>
+        <svg class="landmark" viewBox="0 0 40 40" aria-hidden="true"><use/></svg>
+        <svg class="direction" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+      </button>
+      <svg class="passSymbols" width="0" height="0" aria-hidden="true">
+        <defs>
+          <g id="curveMark" stroke-linejoin="round">
+            <path fill="#d68a44" stroke="#703521" stroke-width="2.4" d="M3 22Q24 39 45 22L38 10Q24 20 10 10Z"/>
+            <path d="M6 20Q24 34 42 20M10 14Q24 24 38 14" fill="none" stroke="#ffdf97" stroke-width="2.6"/>
+            <path fill="#ea3324" stroke="#ac241d" stroke-width="1.4" d="M21 16v15h6V16M24 15C4 -2 12 25 24 15C36 25 44 -2 24 15Z"/>
+            <circle cx="24" cy="15" r="3.3" fill="#ff5342"/>
+          </g>
+          <g id="firMark" stroke-linejoin="round">
+            <path fill="#8a4828" d="M20 34h8v11h-8z"/>
+            <path fill="#127457" stroke="#0b5945" stroke-width="2" d="M24 6 12 22h5L8 31h6L5 40h38l-9-9h6l-9-9h5z"/>
+            <path d="M15 21q9 5 18 0M11 30q14 6 26 0" fill="none" stroke="#fffcdf" stroke-width="2.3"/>
+            <g fill="#fc4939"><circle cx="18" cy="26" r="2.6"/><circle cx="29" cy="35" r="2.8"/></g>
+            <path fill="#ffcb27" stroke="#da8523" stroke-width="1.1" d="m24 1 3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1Z"/>
+          </g>
+          <g id="houseMark" stroke-linejoin="round">
+            <path fill="#794831" d="M31 6h7v16h-7z"/>
+            <path fill="#de8747" stroke="#874329" stroke-width="2" d="M7 22 24 7l17 15v20H7Z"/>
+            <path d="M4 23 24 6l20 17" fill="none" stroke="#bc3629" stroke-width="7" stroke-linecap="round"/>
+            <path fill="#286456" d="M19 26h10v16H19z"/>
+            <path fill="#fff19a" d="M10 25h6v8h-6zm22 0h6v8h-6z"/>
+            <path fill="#f54233" d="M22 28h4v5l3 2-2 3-5-2z"/>
+            <path fill="white" d="M21 27h6v3h-6z"/>
+          </g>
+        </defs>
+      </svg>
+      <button id="localGo" class="passGo" aria-label="小狐狸向右去圣诞树广场" hidden>
+        <svg class="stopMark" viewBox="0 0 48 48" aria-hidden="true"><use href="#firMark"/></svg>
+        <svg class="goArrow" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 12h14V4l16 12-16 12v-8H1Z"/></svg>
+      </button>
+      <button id="freightGo" class="passGo" aria-label="礼物列车向左去挂圣诞袜的木屋" hidden>
+        <svg class="goArrow" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M31 12H17V4L1 16l16 12v-8h14Z"/></svg>
+        <svg class="stopMark" viewBox="0 0 48 48" aria-hidden="true"><use href="#houseMark"/></svg>
+      </button>
+      <div id="journey" aria-hidden="true" hidden>
+        <svg viewBox="0 0 48 48"><use href="#firMark"/></svg>
+        <svg viewBox="0 0 48 48"><use href="#houseMark"/></svg>
+      </div>
+      <button id="depart" aria-label="开火车" hidden>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M10 5 28 16 10 27Z"/></svg>
+      </button>
+      <button id="rotate" aria-label="旋转木轨" hidden>
+        <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M26 13a10 10 0 1 0-2 10M26 5v9h-9"/></svg>
+      </button>
+      <svg id="guide" aria-hidden="true" viewBox="0 0 92 96" hidden>
+        <circle class="pulse" cx="23" cy="20" r="15" stroke="#fff4a0" stroke-width="5" fill="none"/>
+        <path d="M16 53V20a7 7 0 0 1 14 0v14a7 7 0 0 1 14 0v4a7 7 0 0 1 14 0v5a7 7 0 0 1 14 0v14c0 10-3 17-9 22H29L8 59c-7-8 1-15 8-6Z M30 34v7 M44 38v5 M58 43v4" fill="#fff8dc" stroke="#653920" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="27" y="76" width="40" height="13" rx="5" stroke="#653920" stroke-width="3.5" fill="#42a487"/>
+      </svg>
+      <button id="undo" aria-label="撤销上一步" hidden>
+        <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 5l-8 8 8 8M5 13h14a8 8 0 0 1 0 16"/></svg>
+      </button>
+      <button id="restart" aria-label="重新摆放货车" hidden>
+        <svg viewBox="0 0 32 32" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10a10 10 0 1 1-2 11M8 4v8h8"/></svg>
+      </button>
+      <button id="again" aria-label="再玩一次" hidden>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 10a10 10 0 1 1-2 11M8 4v8h8" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      </button>
+      <div id="souvenir" hidden aria-hidden="true"></div>
+      <button id="finalGo" class="finalTool" aria-label="试车" hidden><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#roll"/></svg></button>
+      <button id="chest" class="finalTool" aria-label="玩具箱" hidden><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#toybox"/></svg></button>
+      <button id="palette" class="finalTool" aria-label="更换托盘" hidden><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#stop-forest"/></svg></button>
+      <button id="engine" class="finalTool" aria-label="更换火车" hidden><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#toyEngine"/></svg></button>
+      <button id="revisit" class="finalTool" aria-label="再巡游一次" hidden><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#horn"/></svg></button>
+      <p id="status" class="sr" role="status"></p>
+      <div id="unavailable" hidden role="alert"><p>无法打开 3D 场景，请重新加载。</p><button id="retry" aria-label="重新加载">↻</button></div>
+    </section>
+  </main>
+  <script src="vendor/three.min.js" defer></script>
+  <script src="models.js" defer></script>
+  <script src="table.js" defer></script>
+  <script src="forest.js" defer></script>
+  <script src="railway.js" defer></script>
+  <script src="story.js" defer></script>
+  <script src="forest-game.js" defer></script>
+  <script src="valley-track.js" defer></script>
+  <script src="ascent.js" defer></script>
+  <script src="valley.js" defer></script>
+  <script src="valley-game.js" defer></script>
+  <script src="snow-track.js" defer></script>
+  <script src="snow.js" defer></script>
+  <script src="snow-story.js" defer></script>
+  <script src="snow-game.js" defer></script>
+  <script src="yard-track.js" defer></script>
+  <script src="yard-models.js" defer></script>
+  <script src="yard.js" defer></script>
+  <script src="yard-story.js" defer></script>
+  <script src="yard-game.js" defer></script>
+  <script src="moon-track.js" defer></script>
+  <script src="moon.js" defer></script>
+  <script src="star-track.js" defer></script>
+  <script src="star.js" defer></script>
+  <script src="star-story.js" defer></script>
+  <script src="moon-game.js" defer></script>
+  <script src="pass-track.js" defer></script>
+  <script src="pass.js" defer></script>
+  <script src="pass-cargo.js" defer></script>
+  <script src="pass-game.js" defer></script>
+  <script src="assets/instruments.js" defer></script>
+  <script src="score.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="finale-track.js" defer></script>
+  <script src="finale.js" defer></script>
+  <script src="finale-train.js" defer></script>
+  <script src="finale-game.js" defer></script>
+  <script src="game.js" defer></script>
+</body>
+</html>
